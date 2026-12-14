@@ -19,6 +19,13 @@ function App() {
     const keyboardRef = useRef<HTMLTextAreaElement>(null);
     const remoteRef = useRef<ReturnType<typeof startRemote> | null>(null);
 
+    const [forceWebSocket, setForceWebSocket] = useState(() => {
+        try {
+            return localStorage.getItem('forceWebSocket') === 'true';
+        } catch {
+            return false;
+        }
+    });
     const [status, setStatus] = useState<ConnectionState>('connecting');
     const [transport, setTransport] = useState<VideoTransport | null>(null);
     const [detail, setDetail] = useState('');
@@ -37,6 +44,7 @@ function App() {
             (width, height) => setSize([width, height]),
             setTransport,
             setMenu,
+            forceWebSocket,
         );
 
         remoteRef.current = remote;
@@ -45,7 +53,7 @@ function App() {
             remote.dispose();
             remoteRef.current = null;
         };
-    }, []);
+    }, [forceWebSocket]);
 
     const waiting = status === 'connecting' || status === 'disconnected';
 
@@ -73,6 +81,16 @@ function App() {
                           : t(`status.${status}`)
                 }
                 size={size}
+                forceWebSocket={forceWebSocket}
+                onForceWebSocketChange={(enabled) => {
+                    try {
+                        localStorage.setItem('forceWebSocket', String(enabled));
+                    } catch {
+                        // Storage may be disabled; the switch still works for this page.
+                    }
+
+                    setForceWebSocket(enabled);
+                }}
             />
 
             {menu && status === 'streaming' && (

@@ -20,6 +20,7 @@
         "reconnect": "Reconnect"
     },
     "toolbar": {
+        "forceWebSocket": "Force WebSocket (skip WebRTC)",
         "fullscreenError": "Unable to toggle fullscreen. Please use your browser’s fullscreen controls",
         "collapseSession": "Collapse session toolbar",
         "expandSession": "Expand session toolbar",

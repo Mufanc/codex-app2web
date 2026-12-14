@@ -24,6 +24,7 @@ export function startRemote(
     onSize: (width: number, height: number) => void,
     onTransport: (transport: VideoTransport | null) => void = () => {},
     onMenu: (menu: NativeMenu | null) => void = () => {},
+    forceWebSocket = false,
 ) {
     const defaultTitle = document.title;
 
@@ -87,7 +88,7 @@ export function startRemote(
         videoAbort?.abort();
         videoAbort = new AbortController();
         videoStarted = true;
-        transport = !fallback && typeof RTCPeerConnection !== 'undefined' ? 'WebRTC' : 'WebSocket';
+        transport = !forceWebSocket && !fallback && typeof RTCPeerConnection !== 'undefined' ? 'WebRTC' : 'WebSocket';
         onTransport(transport);
         onState('connecting', t(transport === 'WebRTC' ? 'connection.webrtcConnecting' : 'connection.vncConnecting'));
 

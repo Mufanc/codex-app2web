@@ -7,9 +7,11 @@ type Props = {
     status: ConnectionState;
     label: string;
     size: [number, number] | null;
+    forceWebSocket: boolean;
+    onForceWebSocketChange: (enabled: boolean) => void;
 };
 
-export function SessionToolbar({ status, label, size }: Props) {
+export function SessionToolbar({ status, label, size, forceWebSocket, onForceWebSocketChange }: Props) {
     const { t } = useTranslation();
 
     const toolbarRef = useRef<HTMLDivElement>(null);
@@ -162,6 +164,16 @@ export function SessionToolbar({ status, label, size }: Props) {
                         </button>
                     </div>
                 </div>
+
+                <label className="transport-preference">
+                    <input
+                        type="checkbox"
+                        role="switch"
+                        checked={forceWebSocket}
+                        onChange={(event) => onForceWebSocketChange(event.target.checked)}
+                    />
+                    {t('toolbar.forceWebSocket')}
+                </label>
 
                 {fullscreenError && (
                     <p className="toolbar-hint" role="alert">

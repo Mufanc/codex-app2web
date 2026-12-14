@@ -20,6 +20,7 @@
         "reconnect": "重新连接"
     },
     "toolbar": {
+        "forceWebSocket": "强制 WebSocket（不使用 WebRTC）",
         "fullscreenError": "无法切换全屏，请使用浏览器的全屏功能",
         "collapseSession": "收起会话工具栏",
         "expandSession": "展开会话工具栏",

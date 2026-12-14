@@ -558,3 +558,17 @@ button:focus-visible {
 #screen canvas {
     flex-shrink: 0;
 }
+
+.transport-preference {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.transport-preference input {
+    margin: 0;
+}

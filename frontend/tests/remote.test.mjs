@@ -14,7 +14,7 @@ mock.module('../src/vnc-video.ts', {
 
 const { startRemote } = await import('../src/remote.ts');
 
-function setup(t, viewport, source, decoded = source, Peer) {
+function setup(t, viewport, source, decoded = source, Peer, forceWebSocket = false) {
     t.mock.timers.enable({ apis: ['setTimeout'] });
 
     const originals = new Map();
@@ -85,6 +85,8 @@ function setup(t, viewport, source, decoded = source, Peer) {
         () => {},
         () => {},
         (transport) => transports.push(transport),
+        undefined,
+        forceWebSocket,
     );
 
     t.after(() => {
@@ -402,3 +404,23 @@ for (const failure of ['timeout', 'closed']) {
         assert.equal(remote.socket.sent.filter((message) => message.type === 'request_fallback').length, 1);
     });
 }
+
+test('forced WebSocket skips RTC on initial connection and reconnect', (t) => {
+    let peers = 0;
+    class Peer {
+        constructor() {
+            peers++;
+            throw new Error('RTC must not be created');
+        }
+    }
+    const remote = setup(t, [800, 600], [960, 540], [800, 450], Peer, true);
+    assert.equal(peers, 0);
+    assert.deepEqual(remote.transports, [null, 'WebSocket']);
+    assert.equal(remote.socket.sent.filter((message) => message.type === 'request_fallback').length, 1);
+    remote.claim();
+    remote.socket.onopen();
+    t.mock.timers.tick(1);
+    assert.equal(peers, 0);
+    assert.deepEqual(remote.transports, [null, 'WebSocket', null, 'WebSocket']);
+    assert.equal(remote.socket.sent.filter((message) => message.type === 'request_fallback').length, 1);
+});
